@@ -1,281 +1,181 @@
-<!--
-  Portfolio Website - Single-file (index.html)
-  Ready to host on GitHub Pages: create a repository named <your-username>.github.io
-  and push this file as the repository root index.html (on main branch). Visit
-  https://<your-username>.github.io to see the site.
-
-  Instructions:
-  1. Replace all placeholder text (NAME, BIO, PROJECTS, links, images).
-  2. Add your resume at /assets/resume.pdf or change the resume link.
-  3. To use a custom domain, add CNAME file in repo root.
-
-  Features included (surprising elements):
-  - Animated particle background (canvas)
-  - Typing intro + accessibility-friendly fallback
-  - Dark / Light mode toggle (saved in localStorage)
-  - Konami-code easter egg that reveals a secret achievements pane
-  - Interactive "Spin Wheel" demo (pure JS) to demonstrate gamified UI
-  - Projects grid with modal previews
-  - Contact form uses mailto fallback (you can wire Formspree or Netlify forms)
-
-  License: Use and modify freely.
--->
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>NAME — Portfolio</title>
-  <meta name="description" content="NAME — Portfolio. Developer, Designer, Researcher.">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔷</text></svg>">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coming Soon | Varad Vaidya</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Playfair Display for luxury headings, Lato for clean body text -->
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        gold: {
+                            100: '#F9F1D8',
+                            300: '#D4AF37', // Metallic Gold
+                            400: '#C5A028',
+                            500: '#B49125',
+                        },
+                        charcoal: {
+                            800: '#1A1A1A',
+                            900: '#0F0F0F',
+                        }
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 1s ease-out forwards',
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
 
-  <style>
-    :root{--bg:#0b1220;--card:#0f172a;--muted:#9aa4b2;--accent:#6ee7b7;--glass: rgba(255,255,255,0.04)}
-    [data-theme='light']{--bg:#f6f8fb;--card:#ffffff;--muted:#58606a;--accent:#1f8cff;--glass: rgba(0,0,0,0.04)}
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial; background:var(--bg); color:#e6eef6; -webkit-font-smoothing:antialiased}
-    header{position:sticky;top:10px;backdrop-filter: blur(6px);display:flex;align-items:center;justify-content:space-between;padding:10px 18px;margin:12px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent)}
-    .container{max-width:1100px;margin:24px auto;padding:16px}
-    .hero{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:center}
-    .card{background:var(--card);padding:20px;border-radius:14px;box-shadow:0 6px 20px rgba(2,6,23,0.6)}
+    <style>
+        body {
+            background-color: #050505; /* Very dark almost black */
+            background-image: radial-gradient(circle at 50% 0%, #1a202c 0%, #050505 75%);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        
+        /* Glass effect with a golden tint border */
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.15); /* Subtle Gold Border */
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
 
-    h1{font-size:2.1rem;margin:0 0 8px}
-    p.lead{color:var(--muted);margin:0 0 12px}
-    .cta{display:inline-flex;gap:10px}
-    .btn{padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#4cc6ff);color:#022; font-weight:600;text-decoration:none}
-
-    nav .links{display:flex;gap:10px;align-items:center}
-    nav a{color:var(--muted);text-decoration:none;font-weight:600}
-
-    /* Projects grid */
-    .projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
-    .project{padding:12px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);cursor:pointer}
-    .project h3{margin:0 0 8px}
-
-    /* Skills */
-    .skill{margin-bottom:8px}
-    .bar{height:10px;background:rgba(255,255,255,0.06);border-radius:20px;overflow:hidden}
-    .bar > i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--accent),#2dd4bf)}
-
-    footer{color:var(--muted);text-align:center;padding:22px 6px}
-
-    /* Modal */
-    .modal{position:fixed;inset:0;background:rgba(1,4,9,0.6);display:none;place-items:center;padding:30px}
-    .modal.open{display:grid}
-    .modal .inner{max-width:900px;width:100%}
-
-    /* spin wheel */
-    .wheel-wrap{display:flex;gap:18px;align-items:center}
-    canvas#wheel{width:260px;height:260px;border-radius:50%;background:transparent}
-
-    /* tiny responsive */
-    @media (max-width:880px){.hero{grid-template-columns:1fr;}.card{margin-bottom:12px}}
-
-    /* easter egg secret */
-    #secret{display:none;margin-top:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent)}
-    #secret.show{display:block}
-
-    /* small touches */
-    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--glass);color:var(--muted);font-weight:700}
-
-  </style>
+        /* Elegant text selection */
+        ::selection {
+            background: #D4AF37;
+            color: #000;
+        }
+    </style>
 </head>
-<body>
-  <div id="particles"></div>
-  <header class="container card" role="banner">
-    <div style="display:flex;gap:12px;align-items:center">
-      <div style="width:54px;height:54px;border-radius:10px;background:linear-gradient(180deg,#fff1,#0002);display:grid;place-items:center">🔷</div>
-      <div>
-        <div style="font-weight:800">NAME</div>
-        <div style="font-size:12px;color:var(--muted)">Developer • Researcher • Maker</div>
-      </div>
+<body class="min-h-screen flex flex-col items-center justify-center relative selection:bg-gold-300 selection:text-black">
+
+    <!-- Subtle Background Elements -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <!-- A subtle spotlight effect with slow pulse animation -->
+        <div class="absolute -top-[20%] left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-slate-800 rounded-full mix-blend-screen filter blur-[120px] opacity-20 animate-pulse-slow"></div>
     </div>
-    <nav aria-label="Main navigation">
-      <div class="links">
-        <a href="#projects">Projects</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-        <button id="themeToggle" class="btn" title="Toggle theme">Toggle</button>
-      </div>
-    </nav>
-  </header>
 
-  <main class="container">
-    <section class="hero">
-      <div>
-        <div class="card">
-          <h1 id="typed">Hi — I'm NAME</h1>
-          <p class="lead">I build small, clever systems that solve big, annoying problems. I'm currently researching drones, real-time systems and delightful UX.</p>
-          <div class="cta">
-            <a class="btn" href="#projects">See projects</a>
-            <a class="btn" href="mailto:you@example.com">Hire me</a>
-          </div>
-          <div style="margin-top:12px;color:var(--muted)">
-            <span class="badge">Open to work</span>
-            <span style="margin-left:8px;color:var(--muted)">•</span>
-            <span style="margin-left:8px;color:var(--muted)">Available for freelance</span>
-          </div>
-        </div>
-
-        <div class="card" id="about" style="margin-top:14px">
-          <h3>About</h3>
-          <p class="lead">Short professional bio — replace this with your own. Keep it short, crisp and human. Mention what you're building and why it matters.</p>
-
-          <h4 style="margin-top:8px">Skills</h4>
-          <div class="skill"><div style="display:flex;justify-content:space-between"><small>Web</small><small>90%</small></div><div class="bar"><i style="width:90%"></i></div></div>
-          <div class="skill"><div style="display:flex;justify-content:space-between"><small>Embedded / Hardware</small><small>80%</small></div><div class="bar"><i style="width:80%"></i></div></div>
-          <div class="skill"><div style="display:flex;justify-content:space-between"><small>Systems & Research</small><small>76%</small></div><div class="bar"><i style="width:76%"></i></div></div>
-
-        </div>
-
-        <div class="card" style="margin-top:14px">
-          <h4>Secret & Achievements</h4>
-          <div id="secret">✨ You found the Konami egg! Add your secret achievements here.</div>
-          <small style="color:var(--muted)">Tip: Type the Konami code (↑↑↓↓←→←→BA) anywhere to reveal the secret panel.</small>
-        </div>
-      </div>
-
-      <aside>
-        <div class="card">
-          <h3>Interactive toys</h3>
-          <p class="lead">A playful spin wheel demonstrating gamified UI. Click spin.</p>
-          <div class="wheel-wrap">
-            <canvas id="wheel" width="520" height="520"></canvas>
-            <div>
-              <button id="spinBtn" class="btn">Spin</button>
-              <div style="margin-top:8px;color:var(--muted)"><small id="spinResult">—</small></div>
+    <main class="w-full max-w-5xl px-6 py-16 flex flex-col items-center text-center z-10">
+        
+        <!-- Brand / Logo Area -->
+        <div class="mb-10 animate-fade-in-up animate-float" style="animation-delay: 0.1s;">
+            <div class="w-20 h-20 border-2 border-gold-300 rounded-full flex items-center justify-center mb-6 mx-auto relative">
+                <div class="absolute inset-1 border border-gold-300/30 rounded-full"></div>
+                <span class="font-serif text-3xl text-gold-300 font-bold">VV</span>
             </div>
-          </div>
+            <h2 class="text-sm font-bold tracking-[0.3em] text-gold-300 uppercase opacity-80">Personal Portfolio</h2>
         </div>
 
-        <div class="card" style="margin-top:14px">
-          <h4>Quick links</h4>
-          <p class="lead">Resume — <a href="#" id="resumeLink">download</a></p>
-          <p style="margin:0;color:var(--muted)">GitHub • LinkedIn • Twitter</p>
+        <!-- Main Headline -->
+        <h1 class="font-serif text-5xl md:text-7xl text-white mb-6 leading-tight animate-fade-in-up" style="animation-delay: 0.3s;">
+            Varad Vaidya
+        </h1>
+        
+        <p class="text-gray-400 text-lg md:text-xl max-w-2xl mb-12 font-light leading-relaxed animate-fade-in-up" style="animation-delay: 0.5s;">
+            Curating a professional digital experience. <br>
+            Excellence arrives on <span class="text-gold-300">July 26, 2026</span>.
+        </p>
+
+        <!-- Countdown Timer -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-16 w-full max-w-4xl animate-fade-in-up" style="animation-delay: 0.7s;">
+            <div class="glass-panel rounded-sm p-6 flex flex-col items-center transition-transform hover:-translate-y-1 duration-300">
+                <span id="days" class="font-serif text-4xl md:text-5xl font-medium text-white">00</span>
+                <span class="text-xs text-gold-300 uppercase tracking-widest mt-2 font-bold">Days</span>
+            </div>
+            <div class="glass-panel rounded-sm p-6 flex flex-col items-center transition-transform hover:-translate-y-1 duration-300">
+                <span id="hours" class="font-serif text-4xl md:text-5xl font-medium text-white">00</span>
+                <span class="text-xs text-gold-300 uppercase tracking-widest mt-2 font-bold">Hours</span>
+            </div>
+            <div class="glass-panel rounded-sm p-6 flex flex-col items-center transition-transform hover:-translate-y-1 duration-300">
+                <span id="minutes" class="font-serif text-4xl md:text-5xl font-medium text-white">00</span>
+                <span class="text-xs text-gold-300 uppercase tracking-widest mt-2 font-bold">Minutes</span>
+            </div>
+            <div class="glass-panel rounded-sm p-6 flex flex-col items-center transition-transform hover:-translate-y-1 duration-300">
+                <span id="seconds" class="font-serif text-4xl md:text-5xl font-medium text-white">00</span>
+                <span class="text-xs text-gold-300 uppercase tracking-widest mt-2 font-bold">Seconds</span>
+            </div>
         </div>
-      </aside>
-    </section>
 
-    <section class="card" style="margin-top:18px" id="projects">
-      <h2>Projects</h2>
-      <div class="projects" id="projectGrid">
-        <!-- replace with real projects -->
-        <div class="project" data-title="Drone Research" data-desc="Small, quiet, long-range drone prototype."> <h3>Drone Research</h3> <p class="lead">Control algorithms, low-noise props</p></div>
-        <div class="project" data-title="Realtime Telemetry" data-desc="LoRa-based telemetry & secure comms"> <h3>Realtime Telemetry</h3> <p class="lead">Secure low-bitrate links</p></div>
-        <div class="project" data-title="Portfolio" data-desc="This website"> <h3>This Portfolio</h3> <p class="lead">Static site hosted on GitHub Pages</p></div>
-      </div>
-    </section>
+        <!-- Footer / Socials -->
+        <footer class="mt-auto animate-fade-in-up" style="animation-delay: 0.9s;">
+            <div class="border-t border-white/5 w-full max-w-xs mx-auto pt-6">
+                <p class="text-gray-600 text-xs tracking-widest uppercase">
+                    &copy; 2026 Varad Vaidya.
+                </p>
+            </div>
+        </footer>
 
-    <section class="card" style="margin-top:18px" id="contact">
-      <h2>Contact</h2>
-      <p class="lead">Prefer email — or use the form below to open your mail client.</p>
-      <form id="contactForm" onsubmit="event.preventDefault(); window.location = 'mailto:you@example.com?subject='+encodeURIComponent(document.getElementById('subject').value)+'&body='+encodeURIComponent(document.getElementById('message').value)">
-        <div style="display:grid;grid-template-columns:1fr;gap:8px;max-width:800px">
-          <input id="subject" placeholder="Subject" style="padding:10px;border-radius:8px;border:0;background:rgba(255,255,255,0.03);color:inherit">
-          <textarea id="message" rows="6" placeholder="Message" style="padding:10px;border-radius:8px;border:0;background:rgba(255,255,255,0.03);color:inherit"></textarea>
-          <div><button class="btn" type="submit">Open email</button></div>
-        </div>
-      </form>
-    </section>
+    </main>
 
-  </main>
+    <script>
+        // Wrap in an immediately invoked function expression (IIFE) to prevent global variable collisions
+        (function() {
+            // --- Countdown Timer Logic ---
+            
+            // Set the date to July 26, 2026
+            const countDownDate = new Date("July 26, 2026 00:00:00").getTime();
+            
+            // Update the count down every 1 second
+            const countdownInterval = setInterval(function() {
+                const now = new Date().getTime();
+                const distance = countDownDate - now;
 
-  <footer>
-    <div>Made by NAME • <small id="year"></small></div>
-  </footer>
+                // Time calculations
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-  <!-- Project modal (reused) -->
-  <div id="modal" class="modal" role="dialog" aria-hidden="true">
-    <div class="inner card">
-      <button id="closeModal" style="float:right" class="btn">Close</button>
-      <h3 id="modalTitle">Title</h3>
-      <p id="modalDesc">Description</p>
-    </div>
-  </div>
+                // Display the result
+                const daysEl = document.getElementById("days");
+                const hoursEl = document.getElementById("hours");
+                const minutesEl = document.getElementById("minutes");
+                const secondsEl = document.getElementById("seconds");
 
-  <script>
-    // Basic dynamic bits and surprises
-    (function(){
-      // set year
-      document.getElementById('year').innerText = new Date().getFullYear();
+                // Add null checks to ensure elements exist before trying to set text
+                if (daysEl) daysEl.innerText = days < 10 ? '0' + days : days;
+                if (hoursEl) hoursEl.innerText = hours < 10 ? '0' + hours : hours;
+                if (minutesEl) minutesEl.innerText = minutes < 10 ? '0' + minutes : minutes;
+                if (secondsEl) secondsEl.innerText = seconds < 10 ? '0' + seconds : seconds;
 
-      // typed intro (if prefers-reduced-motion, skip)
-      const typedEl = document.getElementById('typed');
-      const intro = "Hi — I'm NAME. I build small, clever systems.";
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        let i=0; typedEl.innerText = '';
-        const t = setInterval(()=>{ typedEl.innerText += intro[i++]||''; if(i>intro.length) clearInterval(t)},28);
-      } else { typedEl.innerText = intro; }
-
-      // theme toggle
-      const themeToggle = document.getElementById('themeToggle');
-      const root = document.documentElement;
-      function applyTheme(t){ if(t==='light') root.setAttribute('data-theme','light'); else root.removeAttribute('data-theme'); }
-      const saved = localStorage.getItem('theme'); if(saved) applyTheme(saved);
-      themeToggle.addEventListener('click',()=>{
-        const active = document.documentElement.hasAttribute('data-theme') ? 'light' : 'dark';
-        const next = active==='light' ? 'dark' : 'light';
-        applyTheme(next);
-        localStorage.setItem('theme', next==='light' ? 'light' : '');
-      });
-
-      // project modal
-      document.querySelectorAll('.project').forEach(el=>{
-        el.addEventListener('click', ()=>{
-          document.getElementById('modalTitle').innerText = el.dataset.title;
-          document.getElementById('modalDesc').innerText = el.dataset.desc;
-          document.getElementById('modal').classList.add('open');
-          document.getElementById('modal').setAttribute('aria-hidden','false');
-        });
-      });
-      document.getElementById('closeModal').addEventListener('click',()=>{ document.getElementById('modal').classList.remove('open'); document.getElementById('modal').setAttribute('aria-hidden','true'); });
-
-      // Konami code (easter egg)
-      const konami = [38,38,40,40,37,39,37,39,66,65]; let kpos=0;
-      window.addEventListener('keydown', e=>{
-        if(e.keyCode === konami[kpos]){ kpos++; if(kpos===konami.length){ document.getElementById('secret').classList.add('show'); kpos=0; }} else { kpos = 0; }
-      });
-
-      // Simple particle background using canvas
-      const particleCanvas = document.createElement('canvas');
-      particleCanvas.style.position='fixed'; particleCanvas.style.inset=0; particleCanvas.style.zIndex='-1';
-      document.body.appendChild(particleCanvas);
-      const pctx = particleCanvas.getContext('2d');
-      let DPR = Math.max(1,window.devicePixelRatio||1);
-      function resize(){ particleCanvas.width = window.innerWidth * DPR; particleCanvas.height = window.innerHeight * DPR; particleCanvas.style.width = window.innerWidth+'px'; particleCanvas.style.height = window.innerHeight+'px'; }
-      resize(); window.addEventListener('resize', resize);
-      const particles = Array.from({length:60}, ()=>({x:Math.random()*particleCanvas.width,y:Math.random()*particleCanvas.height, vx:(Math.random()-0.5)*0.4, vy:(Math.random()-0.5)*0.4, r:2+Math.random()*3}));
-      function frame(){ pctx.clearRect(0,0,particleCanvas.width,particleCanvas.height); pctx.globalAlpha=0.9; for(const p of particles){ p.x+=p.vx; p.y+=p.vy; if(p.x<0)p.x=particleCanvas.width; if(p.x>particleCanvas.width)p.x=0; if(p.y<0)p.y=particleCanvas.height; if(p.y>particleCanvas.height)p.y=0; pctx.beginPath(); pctx.arc(p.x,p.y,p.r,0,Math.PI*2); pctx.fillStyle='rgba(255,255,255,0.035)'; pctx.fill(); }
-        requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-
-      // Wheel demo (simple)
-      const wheel = document.getElementById('wheel'); const wctx = wheel.getContext('2d');
-      const items = ['+10 Points','Badge','Free Coffee','Skip Task','Try Again','Surprise','Lucky!','No Luck'];
-      function drawWheel(rot=0){ const cx = wheel.width/2, cy = wheel.height/2, r = Math.min(cx,cy)-6; wctx.clearRect(0,0,wheel.width,wheel.height); const n = items.length; for(let i=0;i<n;i++){ const a1 = (i*(2*Math.PI)/n)+rot; const a2 = ((i+1)*(2*Math.PI)/n)+rot; wctx.beginPath(); wctx.moveTo(cx,cy); wctx.arc(cx,cy,r,a1,a2); wctx.closePath(); wctx.fillStyle = `hsl(${(i/n)*360} 70% 40% / 0.15)`; wctx.fill(); wctx.save(); wctx.translate(cx,cy); const ang = (a1+a2)/2 - rot; wctx.rotate((a1+a2)/2); wctx.fillStyle='rgba(255,255,255,0.9)'; wctx.font='bold 12px sans-serif'; wctx.fillText(items[i], r*0.55,0); wctx.restore(); }
-        // pointer
-        wctx.beginPath(); wctx.moveTo(cx + r + 6, cy); wctx.lineTo(cx + r + 24, cy - 10); wctx.lineTo(cx + r + 24, cy + 10); wctx.closePath(); wctx.fillStyle='rgba(255,255,255,0.95)'; wctx.fill();
-      }
-      let rot = 0; drawWheel(rot);
-      let spinning=false; document.getElementById('spinBtn').addEventListener('click', ()=>{ if(spinning) return; spinning=true; const duration=3000 + Math.random()*2000; const start = performance.now(); const startRot = rot; const spinTo = startRot + (Math.PI*8) + (Math.random()*Math.PI*4);
-        function spinFrame(now){ const t = Math.min(1, (now-start)/duration); const eased = 1 - Math.pow(1-t,3); rot = startRot + (spinTo - startRot) * eased; drawWheel(rot); if(t<1) requestAnimationFrame(spinFrame); else { spinning=false; const n = items.length; const angle = (rot) % (2*Math.PI); const sector = Math.floor(((2*Math.PI - angle + Math.PI/(n))/ (2*Math.PI)) * n) % n; document.getElementById('spinResult').innerText = items[sector]; } }
-        requestAnimationFrame(spinFrame);
-      });
-
-      // project click accessibility
-      document.querySelectorAll('.project').forEach(p=>{ p.tabIndex = 0; p.addEventListener('keypress', e=>{ if(e.key==='Enter') p.click(); }); });
-
-      // resume link default
-      document.getElementById('resumeLink').addEventListener('click', e=>{ e.preventDefault(); alert('Replace the resume href with your resume path (assets/resume.pdf)') });
-
-      // small accessibility: focus outline
-      document.addEventListener('keydown', ()=>{ document.body.classList.add('kbd'); });
-
-    })();
-  </script>
+                // If the count down is finished
+                if (distance < 0) {
+                    clearInterval(countdownInterval);
+                    if (daysEl) daysEl.innerText = "00";
+                    if (hoursEl) hoursEl.innerText = "00";
+                    if (minutesEl) minutesEl.innerText = "00";
+                    if (secondsEl) secondsEl.innerText = "00";
+                }
+            }, 1000);
+        })();
+    </script>
 </body>
 </html>

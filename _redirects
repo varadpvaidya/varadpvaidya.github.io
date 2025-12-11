@@ -1,0 +1,5 @@
+# Catch-all for missing pages (404)
+ /*    /error.html?s=:splat    404
+
+# Catch-all for server-side errors from functions (500)
+ /*    /error.html?s=:splat    500
